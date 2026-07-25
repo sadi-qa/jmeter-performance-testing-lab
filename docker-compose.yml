@@ -1,0 +1,11 @@
+services:
+  performance-test-api:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: performance-test-api
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+    restart: unless-stopped

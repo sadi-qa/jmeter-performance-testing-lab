@@ -1,0 +1,33 @@
+# JMeter generated files
+*.jtl
+*.log
+
+# Generated test output
+results/*
+reports/*
+
+# Keep output directories in Git
+!results/.gitkeep
+!reports/.gitkeep
+
+# Environment variables
+.env
+.env.*
+
+# Allow example environment file
+!.env.example
+
+# Node.js dependencies
+node_modules/
+
+# Local operating system files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.temp

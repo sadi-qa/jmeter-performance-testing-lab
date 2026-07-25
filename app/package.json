@@ -1,0 +1,22 @@
+{
+  "name": "performance-test-api",
+  "version": "1.0.0",
+  "description": "A local Express API used as a safe target for JMeter performance testing.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "jmeter",
+    "performance-testing",
+    "express",
+    "api"
+  ],
+  "author": "Saiduzzaman Sadi",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
