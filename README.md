@@ -1,10 +1,10 @@
 # JMeter Performance Testing Lab
 
-A practical performance-testing portfolio project built with Apache JMeter, Docker, and GitHub Actions.
+A practical performance-testing portfolio project built with Apache JMeter, Docker, PowerShell, and GitHub.
 
 ## Project Goal
 
-This project demonstrates how to plan, create, execute, and analyze performance tests against a safe local API.
+This project demonstrates how to plan, create, execute, validate, and analyze performance tests against a safe local API.
 
 ## Skills Demonstrated
 
@@ -15,67 +15,232 @@ This project demonstrates how to plan, create, execute, and analyze performance 
 - Stress testing
 - Spike testing
 - Endurance testing
-- Test-data parameterization
-- Response validation
+- CSV test-data parameterization
+- Dynamic JSON request bodies
+- HTTP response validation
 - Command-line test execution
-- HTML report generation
+- Reusable PowerShell automation
+- JMeter HTML report generation
 - Docker-based test environments
-- GitHub Actions integration
 - Performance-result analysis
+- Git feature-branch and pull-request workflow
 
 ## Test Target
 
-The project uses a local API running inside Docker.
+The project uses a local Express API running inside Docker.
 
-No load tests will be executed against public websites or systems without permission.
+No performance tests are executed against public websites or systems without authorization.
 
-## Planned Test Types
+### Available API Endpoints
+
+- `GET /health`
+- `GET /api/products`
+- `GET /api/products/:id`
+- `POST /api/orders`
+- `GET /api/simulate-delay`
+
+## Implemented Test Types
 
 ### Baseline Test
 
-Measures application performance with very low traffic.
+Measures application performance under very low traffic.
+
+Test plan:
+
+```text
+jmeter/baseline-test.jmx
+```
 
 ### Load Test
 
-Checks application performance under expected user traffic.
+Measures application performance under expected user traffic.
+
+Test plan:
+
+```text
+jmeter/load-test.jmx
+```
 
 ### Stress Test
 
-Increases traffic until the application becomes slow or unstable.
+Applies traffic beyond normal operating levels to evaluate system stability.
+
+Test plan:
+
+```text
+jmeter/stress-test.jmx
+```
 
 ### Spike Test
 
-Checks how the application reacts to a sudden traffic increase.
+Evaluates how the application responds to a sudden increase in traffic.
+
+Test plan:
+
+```text
+jmeter/spike-test.jmx
+```
 
 ### Endurance Test
 
-Checks whether the application remains stable during a longer test.
+Evaluates application stability during a longer continuous workload.
+
+Test plan:
+
+```text
+jmeter/endurance-test.jmx
+```
+
+### Data-Driven Order Test
+
+Reads customer, product, and quantity values from a CSV file and sends parameterized order requests.
+
+Test plan:
+
+```text
+jmeter/data-driven-order-test.jmx
+```
+
+Test data:
+
+```text
+test-data/orders.csv
+```
 
 ## Key Metrics
 
-- Response time
+- Average response time
+- Minimum response time
+- Maximum response time
+- Median response time
 - 90th percentile response time
 - 95th percentile response time
+- 99th percentile response time
 - Throughput
 - Requests per second
 - Error rate
 - Concurrent users
+
+## Running the Local API
+
+Start the Docker-based API from the project root:
+
+```powershell
+docker compose up -d
+```
+
+Verify that the container is running:
+
+```powershell
+docker compose ps
+```
+
+## Running Tests with the CLI Runner
+
+The reusable PowerShell runner executes a JMeter test in non-GUI mode and generates:
+
+- A `.jtl` result file
+- A JMeter HTML dashboard
+- A clear success or failure message
+
+Script:
+
+```text
+scripts/run-jmeter-test.ps1
+```
+
+### Basic Usage
+
+```powershell
+& ".\scripts\run-jmeter-test.ps1" -TestPlan "baseline-test"
+```
+
+The `.jmx` extension is optional.
+
+### Custom Output Name
+
+```powershell
+& ".\scripts\run-jmeter-test.ps1" -TestPlan "load-test" -OutputName "load-test-run"
+```
+
+Generated files are saved under:
+
+```text
+results/
+reports/
+```
+
+Existing output files with the same name are removed before the new test starts.
+
+## Test Result Documentation
+
+Verified test results are documented under the `docs` directory:
+
+```text
+docs/
+├── baseline-test-results.md
+├── load-test-results.md
+├── stress-test-results.md
+├── spike-test-results.md
+├── endurance-test-results.md
+└── data-driven-order-test-results.md
+```
 
 ## Project Structure
 
 ```text
 jmeter-performance-testing-lab/
 ├── app/
+│   ├── Dockerfile
+│   ├── package.json
+│   ├── package-lock.json
+│   └── server.js
 ├── docs/
+│   ├── baseline-test-results.md
+│   ├── data-driven-order-test-results.md
+│   ├── endurance-test-results.md
+│   ├── load-test-results.md
+│   ├── spike-test-results.md
+│   └── stress-test-results.md
 ├── jmeter/
+│   ├── baseline-test.jmx
+│   ├── data-driven-order-test.jmx
+│   ├── endurance-test.jmx
+│   ├── load-test.jmx
+│   ├── spike-test.jmx
+│   └── stress-test.jmx
 ├── reports/
+│   └── .gitkeep
 ├── results/
+│   └── .gitkeep
 ├── scripts/
+│   └── run-jmeter-test.ps1
 ├── test-data/
+│   └── orders.csv
 ├── .gitignore
+├── docker-compose.yml
 └── README.md
 ```
 
 ## Current Status
 
-Project setup is in progress.
+Completed:
+
+- Local Docker API
+- Baseline test
+- Load test
+- Stress test
+- Spike test
+- Endurance test
+- Data-driven order test
+- Response assertions
+- CSV parameterization
+- HTML report generation
+- Reusable PowerShell CLI runner
+- Test-result documentation
+
+Planned:
+
+- GitHub Actions performance-test workflow
+- Automated result publishing
+- Final project documentation and cleanup
