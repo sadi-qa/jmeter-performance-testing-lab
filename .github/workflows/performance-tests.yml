@@ -1,0 +1,161 @@
+name: JMeter Performance Tests
+
+on:
+  workflow_dispatch:
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "jmeter/**"
+      - "scripts/**"
+      - "test-data/**"
+      - "docker-compose.yml"
+      - ".github/workflows/performance-tests.yml"
+
+  push:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "jmeter/**"
+      - "scripts/**"
+      - "test-data/**"
+      - "docker-compose.yml"
+      - ".github/workflows/performance-tests.yml"
+
+permissions:
+  contents: read
+
+env:
+  JMETER_VERSION: "5.6.3"
+  TEST_PLAN: "baseline-test"
+  OUTPUT_NAME: "ci-baseline"
+
+jobs:
+  performance-test:
+    name: Run baseline performance test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Apache JMeter
+        shell: bash
+        run: |
+          archive="apache-jmeter-${JMETER_VERSION}.tgz"
+          download_url="https://archive.apache.org/dist/jmeter/binaries/${archive}"
+
+          curl \
+            --fail \
+            --location \
+            --silent \
+            --show-error \
+            "$download_url" \
+            --output "/tmp/$archive"
+
+          sudo tar -xzf "/tmp/$archive" -C /opt
+
+          echo "/opt/apache-jmeter-${JMETER_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Verify JMeter installation
+        shell: bash
+        run: jmeter --version
+
+      - name: Build and start local API
+        shell: bash
+        run: docker compose up -d --build
+
+      - name: Wait for API readiness
+        shell: bash
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent "http://localhost:3000/health" > /dev/null; then
+              echo "The local API is ready."
+              exit 0
+            fi
+
+            echo "Waiting for the local API: attempt $attempt of 30"
+            sleep 2
+          done
+
+          echo "The local API did not become ready."
+          docker compose logs --no-color
+          exit 1
+
+      - name: Run JMeter baseline test
+        shell: pwsh
+        run: |
+          & "./scripts/run-jmeter-test.ps1" `
+            -TestPlan $env:TEST_PLAN `
+            -OutputName $env:OUTPUT_NAME
+
+      - name: Validate JMeter results
+        shell: bash
+        run: |
+          python - <<'PYTHON'
+          import csv
+          import os
+          import sys
+          from pathlib import Path
+
+          output_name = os.environ["OUTPUT_NAME"]
+          result_file = Path("results") / f"{output_name}-results.jtl"
+
+          if not result_file.is_file():
+              raise SystemExit(f"Result file was not found: {result_file}")
+
+          with result_file.open(newline="", encoding="utf-8") as file:
+              samples = list(csv.DictReader(file))
+
+          if not samples:
+              raise SystemExit("The JMeter result file contains no samples.")
+
+          failures = [
+              sample
+              for sample in samples
+              if sample.get("success", "").lower() != "true"
+          ]
+
+          print(f"Total samples: {len(samples)}")
+          print(f"Failed samples: {len(failures)}")
+
+          if failures:
+              print("The performance test contains failed samples.")
+              sys.exit(1)
+
+          print("All JMeter samples passed.")
+          PYTHON
+
+      - name: Capture API container logs
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p results
+          docker compose logs --no-color > results/api-container.log 2>&1 || true
+
+      - name: Upload performance-test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-baseline-results
+          path: |
+            results/ci-baseline-results.jtl
+            results/api-container.log
+            reports/ci-baseline-report/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop local API
+        if: always()
+        shell: bash
+        run: docker compose down --volumes

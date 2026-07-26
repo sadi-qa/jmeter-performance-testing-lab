@@ -1,6 +1,6 @@
 # JMeter Performance Testing Lab
 
-A practical performance-testing portfolio project built with Apache JMeter, Docker, PowerShell, and GitHub.
+A practical performance-testing portfolio project built with Apache JMeter, Docker, PowerShell, and GitHub Actions.
 
 ## Project Goal
 
@@ -22,6 +22,9 @@ This project demonstrates how to plan, create, execute, validate, and analyze pe
 - Reusable PowerShell automation
 - JMeter HTML report generation
 - Docker-based test environments
+- GitHub Actions CI integration
+- Automated test-result validation
+- CI artifact publishing
 - Performance-result analysis
 - Git feature-branch and pull-request workflow
 
@@ -172,6 +175,49 @@ reports/
 
 Existing output files with the same name are removed before the new test starts.
 
+## Continuous Integration
+
+The GitHub Actions workflow runs the baseline performance test automatically.
+
+Workflow file:
+
+```text
+.github/workflows/performance-tests.yml
+```
+
+The workflow runs when:
+
+- A pull request targeting `main` changes performance-test files
+- A push to `main` changes performance-test files
+- It is started manually through GitHub Actions
+
+### CI Workflow Process
+
+The workflow:
+
+1. Checks out the repository
+2. Configures Java 17
+3. Installs Apache JMeter 5.6.3
+4. Builds and starts the Docker API
+5. Waits for the API health check
+6. Runs the baseline test in non-GUI mode
+7. Checks the JTL file for failed samples
+8. Captures Docker container logs
+9. Uploads the JTL result and HTML report
+10. Stops and removes the Docker environment
+
+### CI Artifacts
+
+Each workflow run uploads:
+
+```text
+results/ci-baseline-results.jtl
+results/api-container.log
+reports/ci-baseline-report/
+```
+
+The artifacts are retained for 14 days.
+
 ## Test Result Documentation
 
 Verified test results are documented under the `docs` directory:
@@ -190,6 +236,9 @@ docs/
 
 ```text
 jmeter-performance-testing-lab/
+├── .github/
+│   └── workflows/
+│       └── performance-tests.yml
 ├── app/
 │   ├── Dockerfile
 │   ├── package.json
@@ -237,10 +286,13 @@ Completed:
 - CSV parameterization
 - HTML report generation
 - Reusable PowerShell CLI runner
+- GitHub Actions performance-test workflow
+- Automated JTL result validation
+- CI artifact publishing
 - Test-result documentation
 
 Planned:
 
-- GitHub Actions performance-test workflow
-- Automated result publishing
-- Final project documentation and cleanup
+- Final project documentation review
+- Repository cleanup
+- Final backup and release snapshot
