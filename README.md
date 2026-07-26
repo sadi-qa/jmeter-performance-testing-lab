@@ -218,12 +218,21 @@ reports/ci-baseline-report/
 
 The artifacts are retained for 14 days.
 
+## Project Summary
+
+A consolidated overview of the implemented test scenarios, verified metrics, observations, automation, and CI workflow is available here:
+
+```text
+docs/project-summary.md
+```
+
 ## Test Result Documentation
 
 Verified test results are documented under the `docs` directory:
 
 ```text
 docs/
+├── project-summary.md
 ├── baseline-test-results.md
 ├── load-test-results.md
 ├── stress-test-results.md
@@ -249,6 +258,7 @@ jmeter-performance-testing-lab/
 │   ├── data-driven-order-test-results.md
 │   ├── endurance-test-results.md
 │   ├── load-test-results.md
+│   ├── project-summary.md
 │   ├── spike-test-results.md
 │   └── stress-test-results.md
 ├── jmeter/
@@ -289,10 +299,10 @@ Completed:
 - GitHub Actions performance-test workflow
 - Automated JTL result validation
 - CI artifact publishing
-- Test-result documentation
+- Individual test-result documentation
+- Consolidated project summary
 
 Planned:
 
-- Final project documentation review
-- Repository cleanup
+- Final repository verification
 - Final backup and release snapshot
